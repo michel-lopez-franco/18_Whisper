@@ -1,13 +1,21 @@
 import gradio as gr
 from pydub import AudioSegment
+import os
 
 
 def save_audio(audio):
     if audio is None:
         return "No se grabó ningún audio"
 
-    # audio es una tupla: (path, sample_rate)
-    audio_path, sr = audio
+    # Manejar si audio es una cadena o una tupla
+    if isinstance(audio, str):
+        audio_path = audio
+    else:
+        # audio es una tupla: (path, sample_rate, ...)
+        audio_path, sr = audio[:2]  # Tomar solo los primeros dos valores
+
+    if not os.path.isfile(audio_path):
+        return f"Archivo de audio no válido o no encontrado: {audio_path}"
 
     # Cargar el audio desde WAV
     sound = AudioSegment.from_wav(audio_path)
